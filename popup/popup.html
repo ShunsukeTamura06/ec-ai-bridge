@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EC AI Bridge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../styles/common.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="popup-container">
+
+        <!-- Header -->
+        <header class="popup-header">
+            <div class="header-left">
+                <div class="logo-mark">
+                    <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="7" fill="url(#pg)" />
+                        <path d="M8 16L14 10L20 16L14 22Z" fill="white" opacity="0.9" />
+                        <path d="M14 16L20 10L26 16L20 22Z" fill="white" opacity="0.6" />
+                        <defs>
+                            <linearGradient id="pg" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#6366f1" />
+                                <stop offset="1" stop-color="#a78bfa" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="header-title">
+                    <h1>EC AI Bridge</h1>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="badge badge-info" id="apiBadge">API未設定</span>
+                <button class="btn-icon" id="settingsBtn" title="設定">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- State: No API Key -->
+        <div id="noApiView" class="state-view" style="display:none;">
+            <div class="empty-state">
+                <div class="empty-icon">🔑</div>
+                <h3>APIキーを設定してください</h3>
+                <p>AI分析機能を使用するには、OpenAI APIキーの設定が必要です。</p>
+                <button class="btn-primary" id="goToSettings">
+                    <span>設定を開く</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- State: Not on product page -->
+        <div id="noProductView" class="state-view" style="display:none;">
+            <div class="empty-state">
+                <div class="empty-icon">🛒</div>
+                <h3>商品ページを開いてください</h3>
+                <p>Amazon.co.jp または楽天市場の商品ページでご利用いただけます。</p>
+                <div class="supported-sites">
+                    <span class="site-tag">Amazon.co.jp</span>
+                    <span class="site-tag">Amazon.com</span>
+                    <span class="site-tag">楽天市場</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- State: Loading data -->
+        <div id="loadingView" class="state-view" style="display:none;">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>商品情報を取得中...</p>
+            </div>
+        </div>
+
+        <!-- State: Product found - Main View -->
+        <div id="mainView" class="state-view" style="display:none;">
+            <!-- Product Card -->
+            <div class="product-card glass-card">
+                <div class="product-header">
+                    <span class="badge badge-success" id="siteBadge">Amazon</span>
+                </div>
+                <h3 class="product-title" id="productTitle">—</h3>
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">価格</span>
+                        <span class="meta-value" id="productPrice">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">評価</span>
+                        <span class="meta-value" id="productRating">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">レビュー</span>
+                        <span class="meta-value" id="productReviews">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions-grid">
+                <button class="action-card glass-card" id="analyzeBtn">
+                    <div class="action-icon">🔍</div>
+                    <div class="action-info">
+                        <strong>競合分析</strong>
+                        <span>強み・弱み・改善点</span>
+                    </div>
+                    <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+                <button class="action-card glass-card" id="copywriteBtn">
+                    <div class="action-icon">✍️</div>
+                    <div class="action-info">
+                        <strong>文案改善</strong>
+                        <span>タイトル・説明文を最適化</span>
+                    </div>
+                    <svg class="action-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- State: AI Analyzing -->
+        <div id="analyzingView" class="state-view" style="display:none;">
+            <div class="analyzing-state">
+                <div class="analyzing-header">
+                    <div class="spinner"></div>
+                    <span id="analyzingLabel">AI分析中...</span>
+                </div>
+                <div class="analyzing-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- State: Results -->
+        <div id="resultsView" class="state-view" style="display:none;">
+            <div class="results-header">
+                <button class="btn-secondary" id="backBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                    戻る
+                </button>
+                <button class="btn-icon" id="copyResultBtn" title="結果をコピー">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                </button>
+            </div>
+            <div class="result-content glass-card" id="resultContent">
+                <!-- AI result rendered here -->
+            </div>
+        </div>
+
+        <!-- State: Error -->
+        <div id="errorView" class="state-view" style="display:none;">
+            <div class="error-state">
+                <div class="empty-icon">⚠️</div>
+                <h3 id="errorTitle">エラーが発生しました</h3>
+                <p id="errorMessage">再度お試しください。</p>
+                <button class="btn-secondary" id="retryBtn">再試行</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
